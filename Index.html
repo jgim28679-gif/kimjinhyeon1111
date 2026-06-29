@@ -1,0 +1,231 @@
+import React, { useState } from 'react';
+import { 
+  ShieldCheck, BrainCircuit, ShieldAlert, 
+  UserSearch, AlertTriangle, BarChart3, Loader2, 
+  Shield, Zap, Calendar, Activity, ShieldPlus, FileUp, ShieldAlert as ShieldAlertIcon
+} from 'lucide-react';
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [processStep, setProcessStep] = useState('');
+  
+  const [resultData, setResultData] = useState(null); 
+  const [privacyResult, setPrivacyResult] = useState(null); 
+  const [protectResult, setProtectResult] = useState(null); 
+  const [leakResult, setLeakResult] = useState(null);
+
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [leakInput, setLeakInput] = useState('');
+  const [period, setPeriod] = useState('6m');
+  
+  const [isPanicMode, setIsPanicMode] = useState(false);
+  const [securityScore] = useState(82);
+
+  const resetResults = () => {
+    setResultData(null);
+    setPrivacyResult(null);
+    setProtectResult(null);
+    setLeakResult(null);
+  };
+
+  const handlePanic = () => setIsPanicMode(!isPanicMode);
+
+  const runAnalysis = (type) => {
+    resetResults();
+    setIsProcessing(true);
+    const steps = type === 'protect' 
+      ? ["데이터 암호화 필터 적용...", "AI 생성 탐지 방지 패턴 삽입...", "디지털 워터마크 고도화 중...", "보호막 최종 검증..."]
+      : ["미디어 프레임 데이터 시퀀싱...", "안면 랜드마크 추출...", "주파수 도메인 노이즈 패턴 분석...", "다중 AI 모델 엔진 교차 검증 중..."];
+      
+    let i = 0;
+    const interval = setInterval(() => {
+      setProcessStep(steps[i] || (type === 'protect' ? "AI 보호막 생성 완료!" : "최종 보안 보고서 생성 완료!"));
+      i++;
+      if (i > steps.length) {
+        clearInterval(interval);
+        setIsProcessing(false);
+        if (type === 'protect') {
+          setProtectResult({ success: true, message: '미디어 파일 보호가 완료되었습니다.' });
+        } else {
+          setResultData({
+            status: '고위험군 감지',
+            details: { faceConsistency: '부적합', textureAnomaly: '84.2%', confidence: '98.4%', aiGenerationProb: '99.1%', advice: '딥페이크 변조가 의심됩니다.' }
+          });
+        }
+      }
+    }, 800);
+  };
+
+  const runPrivacyScan = () => {
+    resetResults();
+    setIsProcessing(true);
+    setProcessStep("데이터 스캔 및 미접속 사이트 대조 중...");
+    setTimeout(() => {
+      setIsProcessing(false);
+      setPrivacyResult([
+        { id: 1, service: 'Google 계정', risk: '낮음', status: '안전', lastActive: '2026-06-25' },
+        { id: 2, service: '구버전 커뮤니티', risk: '중간', status: '주의', lastActive: '2024-01-10' },
+        { id: 3, service: '폐쇄형 쇼핑몰', risk: '높음', status: '위험', lastActive: '2023-05-15' }
+      ]);
+    }, 2000);
+  };
+
+  const runLeakDetection = () => {
+    resetResults();
+    setIsProcessing(true);
+    setProcessStep("다크웹 데이터베이스 대조 중...");
+    setTimeout(() => {
+      setIsProcessing(false);
+      setLeakResult([
+        { site: 'LinkedIn', date: '2023.05.12', data: '이메일, 비밀번호 해시, 전화번호', risk: 'High', status: '유출' },
+        { site: 'Adobe', date: '2021.11.03', data: '이메일, 사용자명', risk: 'Medium', status: '유출' }
+      ]);
+    }, 2000);
+  };
+
+  const handleWithdrawal = (id) => {
+    setPrivacyResult(privacyResult.filter(item => item.id !== id));
+  };
+
+  return (
+    <div className="min-h-screen bg-[#050608] text-slate-200 p-4 md:p-12 font-sans">
+      {isPanicMode && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-red-950/90 backdrop-blur-3xl">
+          <div className="text-center p-8 bg-slate-900 rounded-3xl border border-red-500/30 shadow-2xl">
+            <ShieldAlertIcon size={64} className="text-red-500 mx-auto mb-6" />
+            <h2 className="text-3xl font-bold text-white mb-4">긴급 잠금 모드 활성화</h2>
+            <button onClick={handlePanic} className="px-8 py-3 bg-red-600 rounded-xl font-bold">긴급 모드 해제</button>
+          </div>
+        </div>
+      )}
+
+      <div className="max-w-7xl mx-auto">
+        <header className="mb-12 flex justify-between items-center">
+          <div className="flex items-center gap-4">
+            <div className="p-3 bg-blue-600 rounded-2xl"><ShieldCheck size={28} /></div>
+            <div>
+              <h1 className="text-3xl font-bold text-white">DeepProtect</h1>
+              <p className="text-slate-500 text-sm uppercase">AI Integrated Security Suite</p>
+            </div>
+          </div>
+          <button onClick={handlePanic} className="flex gap-2 px-6 py-3 border border-red-900/50 text-red-400 rounded-xl font-bold hover:bg-red-900/20">
+            <ShieldAlertIcon size={18} /> 긴급 잠금
+          </button>
+        </header>
+
+        <main className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <nav className="lg:col-span-3 space-y-3">
+            {[
+              { id: 'dashboard', name: '대시보드', icon: Zap },
+              { id: 'detect', name: '도용 검출', icon: BrainCircuit },
+              { id: 'protect', name: 'AI 보호막', icon: Shield },
+              { id: 'privacy', name: '개인정보 조회', icon: UserSearch },
+              { id: 'leak', name: '유출 탐지', icon: AlertTriangle }
+            ].map((item) => (
+              <button key={item.id} onClick={() => { setActiveTab(item.id); resetResults(); }} className={`w-full flex items-center gap-4 p-5 rounded-2xl ${activeTab === item.id ? 'bg-slate-800/60 text-white' : 'hover:bg-slate-900/50 text-slate-500'}`}>
+                <item.icon size={22} /> {item.name}
+              </button>
+            ))}
+          </nav>
+
+          <section className="lg:col-span-9 space-y-8">
+            {activeTab === 'dashboard' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="col-span-full p-8 bg-slate-900/40 rounded-3xl border border-white/5 flex items-center justify-between">
+                  <div>
+                    <h2 className="text-2xl font-bold text-white">종합 보안 상태</h2>
+                    <p className="text-slate-500">현재 시스템은 최적의 보안 상태입니다.</p>
+                  </div>
+                  <div className="text-5xl font-black text-blue-500">{securityScore}<span className="text-2xl text-slate-600">/100</span></div>
+                </div>
+                <div className="p-6 bg-slate-900/30 rounded-3xl border border-white/5 space-y-4">
+                  <h3 className="font-bold flex items-center gap-2"><Activity size={18}/> 시스템 통계</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="p-4 bg-slate-800 rounded-2xl"><p className="text-xs text-slate-500">스캔 완료</p><p className="text-xl font-bold text-white">128회</p></div>
+                    <div className="p-4 bg-slate-800 rounded-2xl"><p className="text-xs text-slate-500">차단된 위협</p><p className="text-xl font-bold text-red-400">4회</p></div>
+                  </div>
+                </div>
+                <div className="p-6 bg-slate-900/30 rounded-3xl border border-white/5">
+                  <h3 className="font-bold mb-4 flex items-center gap-2"><ShieldPlus size={18}/> 활성화 모듈</h3>
+                  <div className="space-y-3">
+                    <div className="flex justify-between text-sm"><span>AI 방어</span><span className="text-emerald-500 font-bold">ON</span></div>
+                    <div className="flex justify-between text-sm"><span>개인정보 상시 모니터링</span><span className="text-emerald-500 font-bold">ON</span></div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab !== 'dashboard' && (
+              <div className="space-y-8">
+                <div className="bg-slate-900/30 p-8 rounded-3xl border border-white/5">
+                  <h2 className="text-2xl font-semibold text-white mb-6">
+                    {activeTab === 'detect' ? '도용 검출 스캔' : activeTab === 'protect' ? 'AI 보호막 적용' : activeTab === 'privacy' ? '개인정보 정밀 조회' : '유출 탐지'}
+                  </h2>
+                  {activeTab === 'detect' || activeTab === 'protect' ? (
+                    <div className="space-y-6">
+                      <div className="border-2 border-dashed border-slate-700 h-40 flex flex-col items-center justify-center rounded-3xl cursor-pointer hover:border-blue-500/50">
+                        <FileUp size={32} className="text-slate-700 mb-2"/>
+                        <p className="text-slate-500 text-sm">분석할 파일을 선택하세요</p>
+                      </div>
+                      <button onClick={() => runAnalysis(activeTab)} className="w-full py-4 bg-white text-slate-950 rounded-2xl font-bold hover:bg-slate-200">
+                        {activeTab === 'detect' ? '분석 시작' : '보호막 생성 시작'}
+                      </button>
+                    </div>
+                  ) : activeTab === 'privacy' ? (
+                    <div className="space-y-4">
+                      <input value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} className="w-full bg-slate-950 p-4 rounded-2xl border border-white/10 outline-none" placeholder="전화번호 입력" />
+                      <select value={period} onChange={(e) => setPeriod(e.target.value)} className="w-full bg-slate-950 p-4 rounded-2xl border border-white/10 outline-none">
+                        <option value="1m">최근 1개월</option>
+                        <option value="6m">최근 6개월</option>
+                        <option value="1y">최근 1년</option>
+                      </select>
+                      <button onClick={runPrivacyScan} className="w-full py-4 bg-blue-600 rounded-xl font-bold">조회 시작</button>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      <input value={leakInput} onChange={(e) => setLeakInput(e.target.value)} className="w-full bg-slate-950 p-4 rounded-2xl border border-white/10 outline-none" placeholder="이메일 또는 아이디 입력" />
+                      <button onClick={runLeakDetection} className="w-full py-4 bg-red-600 rounded-xl font-bold">유출 검색 시작</button>
+                    </div>
+                  )}
+                </div>
+
+                <div className="bg-slate-900/30 p-8 rounded-3xl border border-white/5 min-h-[300px]">
+                  <h3 className="text-lg font-bold mb-6 flex items-center gap-2"><BarChart3 size={20}/> 분석 결과</h3>
+                  {isProcessing ? (
+                    <div className="flex flex-col items-center py-12 text-blue-500"><Loader2 className="animate-spin mb-4" size={40}/> <p>{processStep}</p></div>
+                  ) : resultData ? (
+                    <div className="p-4 bg-red-950/20 border border-red-500/20 rounded-xl text-red-400">
+                      <p className="font-bold">{resultData.status}</p>
+                      <p>{resultData.details.advice}</p>
+                    </div>
+                  ) : protectResult ? (
+                    <div className="space-y-4 text-emerald-400 p-4 bg-emerald-950/20 rounded-xl">
+                      {protectResult.message}
+                    </div>
+                  ) : privacyResult ? (
+                    privacyResult.map((res) => (
+                      <div key={res.id} className="p-4 mb-2 bg-slate-800 rounded-2xl flex justify-between">
+                        <div><p className="font-bold text-white">{res.service}</p><p className="text-xs text-slate-500">{res.status}</p></div>
+                        <button onClick={() => handleWithdrawal(res.id)} className="text-xs px-3 py-1 bg-red-900/30 text-red-400 rounded-lg">탈퇴</button>
+                      </div>
+                    ))
+                  ) : leakResult ? (
+                    leakResult.map((res, i) => (
+                      <div key={i} className="p-4 mb-2 bg-slate-800 rounded-2xl flex justify-between">
+                        <div><p className="font-bold text-white">{res.site}</p><p className="text-xs text-slate-400">{res.data}</p></div>
+                        <p className="text-xs font-bold text-red-400">{res.status}</p>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-slate-600">결과 없음</p>
+                  )}
+                </div>
+              </div>
+            )}
+          </section>
+        </main>
+      </div>
+    </div>
+  );
+}
